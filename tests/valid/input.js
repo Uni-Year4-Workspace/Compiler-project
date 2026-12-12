@@ -20,7 +20,7 @@ var t4 = `object ${ {a: 1}.a } and cost $5`;
 function f(x) { return x * 2; }
 
 //  Numbers
-var n1 = 42, n2 = 3.14, n3 = .5, n4 = 1e3, n5 = 0xFF, n6 = 0o17, n7 = 0b1010, n8 = 123n;
+var n1 = 42, n2 = 3.14, n3 = .5, n4 = 1e3, n5 = 0FF, n6 = 0o17, n7 = 0b1010, n8 = 123n;
 
 // Regex vs division 
 var r1 = /ab+c/gi;

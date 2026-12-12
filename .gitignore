@@ -13,3 +13,4 @@ hs_err_pid*
 # IDE / dependencies
 .idea/
 node_modules/
+Compiler-project.iml
