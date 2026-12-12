@@ -7,10 +7,7 @@ mkdir -p gen output/classes
 # 1) توليد بنفس إصدار المكتبة (4.13.2)
 java -jar lib/antlr-4.13.2-complete.jar -Dlanguage=Java -Xexact-output-dir -o gen grammar/JavaScriptLexer.g4 &&
 
-# 2) توليد البارسر (-lib gen حتى يجد JavaScriptLexer.tokens الخاص بـ tokenVocab)
-java -jar lib/antlr-4.13.2-complete.jar -Dlanguage=Java -Xexact-output-dir -o gen -lib gen grammar/JavaScriptParser.g4 &&
-
-# 3) كمبايل (gen/*.java تشمل البارسر الآن)
-javac --release 17 -cp $JAR -d output/classes gen/*.java driver/Main.java driver/ParserMain.java &&
+# 2) كمبايل
+javac --release 17 -cp $JAR -d output/classes gen/*.java driver/Main.java &&
 
 echo "Build OK"
