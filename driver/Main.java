@@ -6,7 +6,7 @@ import java.nio.file.Paths;
 import java.util.*;
 
 /**
- * Phase 1 driver: runs JavaScriptLexer on a .js file and prints
+ * Runs JavaScriptLexer and JavaScriptParser on a .js file and prints
  *   --- Tokens Found ---
  *   Text: [lexeme] -> Type: NAME (line:column)
  *   --- Total Tokens: N ---
@@ -54,13 +54,16 @@ public class Main {
 
         CharStream input = lexer.getInputStream();
         Vocabulary vocab = lexer.getVocabulary();
+        CommonTokenStream tokens = new CommonTokenStream(lexer);
+        tokens.fill();
         List<String> found = new ArrayList<String>();
         List<Err> errors = new ArrayList<Err>();
         Set<String> used = new HashSet<String>();
         // Every open backtick: {line, column, startIndex}. The bottom of the stack is the outermost one.
         Deque<int[]> templateStarts = new ArrayDeque<int[]>();
 
-        for (Token t = lexer.nextToken(); t.getType() != Token.EOF; t = lexer.nextToken()) {
+        for (Token t : tokens.getTokens()) {
+            if (t.getType() == Token.EOF) break;
             int line = t.getLine();
             int col = t.getCharPositionInLine() + 1;
 
@@ -117,6 +120,31 @@ public class Main {
         System.out.println("--- Total Tokens: " + found.size() + " ---");
         System.out.println("--- Lexical Errors: " + errors.size() + " ---");
         for (Err e : errors) System.out.println("Error at " + pos(e.line, e.col) + " " + e.msg);
+
+        if (!errors.isEmpty()) {
+            System.out.println("--- Parsing skipped: lexical errors must be fixed first ---");
+            return;
+        }
+
+        JavaScriptParser parser = new JavaScriptParser(tokens);
+        List<Err> syntaxErrors = new ArrayList<Err>();
+        parser.removeErrorListeners();
+        parser.addErrorListener(new BaseErrorListener() {
+            @Override
+            public void syntaxError(Recognizer<?, ?> r, Object sym, int line, int col,
+                                    String msg, RecognitionException e) {
+                syntaxErrors.add(new Err(line, col + 1, msg));
+            }
+        });
+        parser.program();
+
+        System.out.println("--- Syntax Errors: " + syntaxErrors.size() + " ---");
+        for (Err e : syntaxErrors) {
+            System.out.println("Error at " + pos(e.line, e.col) + " " + e.msg);
+        }
+        System.out.println(syntaxErrors.isEmpty()
+                ? "--- Parse successful ---"
+                : "--- Parse failed ---");
     }
 
     /** Message for an error token that the lexer did not describe itself. */
