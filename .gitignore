@@ -13,3 +13,5 @@ hs_err_pid*
 # IDE / dependencies
 .idea/
 node_modules/
+# ANTLR IDE cache
+.antlr/
