@@ -14,6 +14,6 @@ java -jar "$ANTLR" -Dlanguage=Java -Xexact-output-dir -o gen grammar/JavaScriptL
 java -jar "$ANTLR" -Dlanguage=Java -Xexact-output-dir -lib gen -o gen grammar/JavaScriptParser.g4
 
 # 3) Compile the generated sources and driver.
-javac --release 17 -cp "$JAR" -d output/classes gen/*.java driver/Main.java
+javac --release 17 -cp "$JAR" -d output/classes gen/*.java driver/Main.java driver/ParserMain.java
 
 echo "Build OK"
