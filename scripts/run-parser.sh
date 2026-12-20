@@ -7,4 +7,4 @@ if [ ! -d output/classes ]; then
     exit 1
 fi
 
-java -cp $JAR:output/classes ParserMain "${1:-tests/valid/input.js}"
+java -cp $JAR:output/classes ParserMain "${1:-~/Downloads/Telegram/Model_A_Tests.js}"
