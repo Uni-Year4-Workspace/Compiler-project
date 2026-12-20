@@ -5,3 +5,4 @@
 Line two\nLine three
 Price: \$5 and a quote: \` end`
 var g="hsadks"
+var let=1;

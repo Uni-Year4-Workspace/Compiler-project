@@ -29,6 +29,109 @@ options { tokenVocab = JavaScriptLexer; }
     private boolean isWord(String word) {
         return _input.LT(1).getText().equals(word);
     }
+
+    private static final class FunctionContext {
+        final boolean strict;
+        final boolean async;
+        final boolean generator;
+
+        FunctionContext(boolean strict, boolean async, boolean generator) {
+            this.strict = strict;
+            this.async = async;
+            this.generator = generator;
+        }
+    }
+
+    private final java.util.Deque<FunctionContext> functionContexts =
+        new java.util.ArrayDeque<FunctionContext>();
+    private final java.util.Deque<Boolean> strictContexts =
+        new java.util.ArrayDeque<Boolean>();
+    private boolean strictMode;
+    private boolean moduleGoal;
+    private boolean asyncFunction;
+    private boolean generatorFunction;
+    private int functionDepth;
+
+    private void beginScript() {
+        functionContexts.clear();
+        strictContexts.clear();
+        strictMode = false;
+        moduleGoal = false;
+        asyncFunction = false;
+        generatorFunction = false;
+        functionDepth = 0;
+    }
+
+    private void beginModule() {
+        beginScript();
+        moduleGoal = true;
+        strictMode = true;
+    }
+
+    private void enableStrictDirective(String text) {
+        if ("\"use strict\"".equals(text) || "'use strict'".equals(text)) {
+            strictMode = true;
+        }
+    }
+
+    private void enterFunctionContext(boolean async, boolean generator) {
+        functionContexts.push(new FunctionContext(strictMode, asyncFunction, generatorFunction));
+        functionDepth++;
+        asyncFunction = async;
+        generatorFunction = generator;
+    }
+
+    private void exitFunctionContext() {
+        FunctionContext previous = functionContexts.pop();
+        strictMode = previous.strict;
+        asyncFunction = previous.async;
+        generatorFunction = previous.generator;
+        functionDepth--;
+    }
+
+    private void enterStrictContext() {
+        strictContexts.push(strictMode);
+        strictMode = true;
+    }
+
+    private void exitStrictContext() {
+        strictMode = strictContexts.pop();
+    }
+
+    private boolean canUseLetIdentifier() {
+        return !strictMode;
+    }
+
+    private boolean canUseYieldIdentifier() {
+        return !strictMode && !generatorFunction;
+    }
+
+    private boolean canUseAwaitIdentifier() {
+        return !moduleGoal && !asyncFunction;
+    }
+
+    private boolean awaitOperatorAllowed() {
+        return moduleGoal || asyncFunction;
+    }
+
+    private boolean yieldOperatorAllowed() {
+        return generatorFunction;
+    }
+
+    private void validateStrictBindings(org.antlr.v4.runtime.tree.ParseTree tree) {
+        if (tree == null) return;
+        if (strictMode && tree instanceof BindingIdentifierContext) {
+            Token token = ((BindingIdentifierContext) tree).getStart();
+            if (token.getType() == LET || token.getType() == YIELD) {
+                notifyErrorListeners(token,
+                    "Invalid binding identifier '" + token.getText() + "' in strict mode",
+                    null);
+            }
+        }
+        for (int i = 0; i < tree.getChildCount(); i++) {
+            validateStrictBindings(tree.getChild(i));
+        }
+    }
 }
 
 // ==========================================
@@ -36,15 +139,18 @@ options { tokenVocab = JavaScriptLexer; }
 // Specific alternatives first, the general expressionStatement last.
 // ==========================================
 
-program : statement* EOF ;
+program : {beginScript();} directivePrologue statement* EOF ;
+moduleProgram : {beginModule();} directivePrologue moduleItem* EOF ;
+moduleItem : importStatement | exportStatement | statement ;
+directivePrologue
+    : (directive=stringLiteral eos {enableStrictDirective($directive.text);})*
+    ;
 
 statement
     : block
     | variableStatement
     | functionDeclaration
     | classDeclaration
-    | importStatement
-    | exportStatement
     | ifStatement
     | whileStatement
     | doWhileStatement
@@ -63,36 +169,67 @@ statement
     ;
 
 block : LBRACE statement* RBRACE ;
+functionBody : LBRACE directivePrologue statement* RBRACE ;
 
 variableStatement : variableDeclaration eos ;
-variableDeclaration : (VAR | LET | CONST) bindingTarget (COMMA bindingTarget)* ;
-bindingTarget : (identifier | bindingPattern) (ASSIGN expression)? ;
+variableDeclaration
+    : VAR bindingTarget (COMMA bindingTarget)*
+    | LET lexicalBindingTarget (COMMA lexicalBindingTarget)*
+    | CONST lexicalBindingTarget (COMMA lexicalBindingTarget)*
+    ;
+bindingTarget : (bindingIdentifier | bindingPattern) (ASSIGN expression)? ;
+lexicalBindingTarget
+    : (lexicalBindingIdentifier | lexicalBindingPattern) (ASSIGN expression)?
+    ;
+lexicalBindingIdentifier
+    : bindingIdentifier {_input.LT(-1).getType() != LET}?
+    ;
 
 bindingPattern : arrayBindingPattern | objectBindingPattern ;
 arrayBindingPattern : LBRACKET bindingElement? (COMMA bindingElement?)* COMMA? RBRACKET ;
 objectBindingPattern : LBRACE (bindingProperty (COMMA bindingProperty)* COMMA?)? RBRACE ;
-bindingElement : bindingTarget | ELLIPSIS (identifier | bindingPattern) ;
+bindingElement : bindingTarget | ELLIPSIS (bindingIdentifier | bindingPattern) ;
 bindingProperty
     : propertyName COLON bindingElement
-    | identifier (ASSIGN expression)?
-    | ELLIPSIS identifier
+    | bindingIdentifier (ASSIGN expression)?
+    | ELLIPSIS bindingIdentifier
+    ;
+
+lexicalBindingPattern : lexicalArrayBindingPattern | lexicalObjectBindingPattern ;
+lexicalArrayBindingPattern
+    : LBRACKET lexicalBindingElement? (COMMA lexicalBindingElement?)* COMMA? RBRACKET
+    ;
+lexicalObjectBindingPattern
+    : LBRACE (lexicalBindingProperty (COMMA lexicalBindingProperty)* COMMA?)? RBRACE
+    ;
+lexicalBindingElement
+    : lexicalBindingTarget
+    | ELLIPSIS lexicalBindingIdentifier
+    ;
+lexicalBindingProperty
+    : propertyName COLON lexicalBindingElement
+    | lexicalBindingIdentifier (ASSIGN expression)?
+    | ELLIPSIS lexicalBindingIdentifier
     ;
 
 emptyStatement : SEMICOLON ;
-labeledStatement : identifier COLON statement ;
+labeledStatement : bindingIdentifier COLON statement ;
 expressionStatement : expressionSequence eos ;
 
 ifStatement : IF LPAREN expressionSequence RPAREN statement (ELSE statement)? ;
 whileStatement : WHILE LPAREN expressionSequence RPAREN statement ;
 doWhileStatement : DO statement WHILE LPAREN expressionSequence RPAREN eos ;
-forStatement : FOR AWAIT? LPAREN forControl RPAREN statement ;
+forStatement : FOR ({awaitOperatorAllowed()}? AWAIT)? LPAREN forControl RPAREN statement ;
 forControl
     : forInit? SEMICOLON expressionSequence? SEMICOLON expressionSequence?
     | forVar IN expressionSequence
     | forVar OF expressionSequence
     ;
 forInit : variableDeclaration | expressionSequence ;
-forVar : variableDeclaration | expression ;
+forVar
+    : variableDeclaration
+    | {_input.LT(1).getType() != LET || _input.LT(2).getType() != OF}? expression
+    ;
 
 switchStatement : SWITCH LPAREN expressionSequence RPAREN LBRACE caseClause* RBRACE ;
 caseClause : (CASE expressionSequence | DEFAULT) COLON statement* ;
@@ -113,28 +250,48 @@ debuggerStatement : DEBUGGER eos ;
 // Functions (declarations, expressions, generators, async, arrows)
 // ==========================================
 
-functionDeclaration : ASYNC? FUNCTION MULT? identifier formalParameters block ;
-functionExpression : ASYNC? FUNCTION MULT? identifier? formalParameters block ;
+functionDeclaration
+    : asyncToken=ASYNC? FUNCTION generatorToken=MULT?
+      {enterFunctionContext($asyncToken != null, $generatorToken != null);}
+      name=bindingIdentifier parameters=formalParameters functionBody
+      {validateStrictBindings($name.ctx); validateStrictBindings($parameters.ctx); exitFunctionContext();}
+    ;
+functionExpression
+    : asyncToken=ASYNC? FUNCTION generatorToken=MULT?
+      {enterFunctionContext($asyncToken != null, $generatorToken != null);}
+      name=bindingIdentifier? parameters=formalParameters functionBody
+      {validateStrictBindings($name.ctx); validateStrictBindings($parameters.ctx); exitFunctionContext();}
+    ;
 formalParameters : LPAREN (formalParameter (COMMA formalParameter)* COMMA?)? RPAREN ;
 formalParameter : bindingElement ;
-arrowBody : block | expression ;
+arrowBody : functionBody | expression ;
 
 // ==========================================
 // Classes
 // ==========================================
 
-classDeclaration : CLASS identifier (EXTENDS expression)? classTail ;
-classExpression : CLASS identifier? (EXTENDS expression)? classTail ;
-classTail : LBRACE classElement* RBRACE ;
+classDeclaration : CLASS bindingIdentifier (EXTENDS expression)? classTail ;
+classExpression : CLASS bindingIdentifier? (EXTENDS expression)? classTail ;
+classTail : LBRACE {enterStrictContext();} classElement* RBRACE {exitStrictContext();} ;
 classElement
     : STATIC? (getter | setter | methodDefinition)
     | STATIC? propertyName (ASSIGN expression)? eos
     | SEMICOLON
     ;
 
-getter : {isWord("get")}? identifier propertyName LPAREN RPAREN block ;
-setter : {isWord("set")}? identifier propertyName LPAREN formalParameter RPAREN block ;
-methodDefinition : ASYNC? MULT? propertyName formalParameters block ;
+getter
+    : {isWord("get")}? identifier propertyName LPAREN RPAREN
+      {enterFunctionContext(false, false);} functionBody {exitFunctionContext();}
+    ;
+setter
+    : {isWord("set")}? identifier propertyName LPAREN
+      {enterFunctionContext(false, false);} formalParameter RPAREN functionBody {exitFunctionContext();}
+    ;
+methodDefinition
+    : asyncToken=ASYNC? generatorToken=MULT?
+      {enterFunctionContext($asyncToken != null, $generatorToken != null);}
+      propertyName formalParameters functionBody {exitFunctionContext();}
+    ;
 
 // ==========================================
 // Modules (basic import / export)
@@ -172,17 +329,21 @@ fromWord : {isWord("from")}? identifier ;
 expressionSequence : expression (COMMA expression)* ;
 
 expression
-    : formalParameters ARROW arrowBody                                   #arrowFunctionExpression
-    | identifier ARROW arrowBody                                         #singleParamArrowExpression
-    | ASYNC formalParameters ARROW arrowBody                             #asyncArrowExpression
-    | ASYNC identifier ARROW arrowBody                                   #asyncSingleParamArrowExpression
+    : {enterFunctionContext(false, false);} parameters=formalParameters ARROW arrowBody
+      {validateStrictBindings($parameters.ctx); exitFunctionContext();}  #arrowFunctionExpression
+    | {enterFunctionContext(false, false);} name=bindingIdentifier ARROW arrowBody
+      {validateStrictBindings($name.ctx); exitFunctionContext();}         #singleParamArrowExpression
+    | ASYNC {enterFunctionContext(true, false);} parameters=formalParameters ARROW arrowBody
+      {validateStrictBindings($parameters.ctx); exitFunctionContext();}  #asyncArrowExpression
+    | ASYNC {enterFunctionContext(true, false);} name=bindingIdentifier ARROW arrowBody
+      {validateStrictBindings($name.ctx); exitFunctionContext();}         #asyncSingleParamArrowExpression
     | primary                                                            #primaryExpression
     | expression DOT identifierName                                      #memberExpression
     | expression LBRACKET expressionSequence RBRACKET                    #indexExpression
     | expression OPTIONAL_CHAIN identifierName                           #optionalMemberExpression
     | expression OPTIONAL_CHAIN LBRACKET expressionSequence RBRACKET     #optionalIndexExpression
     | expression templateLiteral                                         #taggedTemplateExpression
-    | NEW DOT identifierName                                             #newTargetExpression
+    | NEW DOT {functionDepth > 0 && isWord("target")}? identifierName    #newTargetExpression
     | NEW expression arguments?                                          #newExpression
     | IMPORT arguments                                                   #importCallExpression
     | expression arguments                                               #callExpression
@@ -191,7 +352,8 @@ expression
     | (PLUS | MINUS | NOT | BIT_NOT) expression                          #unaryExpression
     | (TYPEOF | VOID | DELETE) expression                                #unaryWordExpression
     | (INCREMENT | DECREMENT) expression                                 #prefixExpression
-    | AWAIT expression                                                   #awaitExpression
+    | {awaitOperatorAllowed()}? AWAIT expression                         #awaitExpression
+    | {yieldOperatorAllowed()}? YIELD ({sameLineAhead()}? MULT? expression)? #yieldExpression
     | <assoc=right> expression POWER expression                          #powerExpression
     | expression (MULT | DIV | MOD) expression                           #multiplicativeExpression
     | expression (PLUS | MINUS) expression                               #additiveExpression
@@ -204,7 +366,6 @@ expression
     | expression LOGICAL_AND expression                                  #logicalAndExpression
     | expression (LOGICAL_OR | NULLISH) expression                       #logicalOrExpression
     | <assoc=right> expression QUESTION expression COLON expression      #ternaryExpression
-    | <assoc=right> YIELD ({sameLineAhead()}? MULT? expression)?         #yieldExpression
     | <assoc=right> expression assignmentOperator expression             #assignmentExpression
     ;
 
@@ -221,6 +382,7 @@ argument : ELLIPSIS expression | expression ;
 primary
     : THIS
     | SUPER
+    | IMPORT DOT {moduleGoal && isWord("meta")}? identifierName
     | literal
     | templateLiteral
     | arrayLiteral
@@ -255,17 +417,23 @@ propertyAssignment
     ;
 propertyName : identifierName | stringLiteral | numericLiteral | LBRACKET expression RBRACKET ;
 
-// 'let', 'enum', 'await' and 'yield' are treated as reserved words here, so
-// "let = 5" is a syntax error (as required) and await/yield expressions are
-// unambiguous. The remaining contextual keywords may be used as identifiers.
-identifier : IDENTIFIER | OF | ASYNC | STATIC ;
+identifier : bindingIdentifier ;
+bindingIdentifier
+    : IDENTIFIER
+    | OF
+    | ASYNC
+    | STATIC
+    | {canUseLetIdentifier()}? LET
+    | {canUseYieldIdentifier()}? YIELD
+    | {canUseAwaitIdentifier()}? AWAIT
+    ;
 identifierName
     : identifier
     | BREAK | CASE | CATCH | CLASS | CONST | CONTINUE | DEBUGGER | DEFAULT
     | DELETE | DO | ELSE | EXPORT | EXTENDS | FINALLY | FOR | FUNCTION
     | IF | IMPORT | IN | INSTANCEOF | NEW | RETURN | SUPER | SWITCH
     | THIS | THROW | TRY | TYPEOF | VAR | VOID | WHILE | WITH
-    | LET | ENUM | AWAIT | YIELD | TRUE | FALSE | NULL
+    | LET | YIELD | AWAIT | ENUM | TRUE | FALSE | NULL
     ;
 
 // ==========================================
