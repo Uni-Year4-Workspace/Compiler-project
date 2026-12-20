@@ -1,5 +1,5 @@
 import org.antlr.v4.runtime.*;
-
+import org.antlr.v4.runtime.tree.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Paths;
 import java.util.*;
@@ -33,6 +33,19 @@ public class ParserMain {
         final int line, col;
         final String msg;
         Err(int line, int col, String msg) { this.line = line; this.col = col; this.msg = msg; }
+    }
+    
+    private static void printTree(Tree t, Parser p) {
+        System.out.println(Trees.getNodeText(t, p));
+        for (int i = 0; i < t.getChildCount(); i++)
+            printSubTree(t.getChild(i), p, "", i == t.getChildCount() - 1);
+        }
+
+    private static void printSubTree(Tree t, Parser p, String prefix, boolean isLast) {
+        System.out.println(prefix + (isLast ? "└── " : "├── ") + Trees.getNodeText(t, p));
+        String next = prefix + (isLast ? "    " : "│   ");
+        for (int i = 0; i < t.getChildCount(); i++)
+            printSubTree(t.getChild(i), p, next, i == t.getChildCount() - 1);
     }
 
     public static void main(String[] args) throws Exception {
@@ -101,10 +114,8 @@ public class ParserMain {
             }
         });
 
-        if (errors.isEmpty()) {
-            System.out.println("--- Parse Tree ---");
-            System.out.println(tree.toStringTree(parser));
-        }
+        System.out.println("--- Parse Tree ---");
+        printTree(tree, parser);
         System.out.println("--- Errors: " + errors.size() + " ---");
         for (Err e : errors) System.out.println("Error at " + pos(e.line, e.col) + " " + e.msg);
     }
