@@ -1,8 +1,8 @@
 var let = 1;
 function let() {}
 
-let = 2;
-let;
+lit = 5;
+let x = 5;
 yield;
 await;
 

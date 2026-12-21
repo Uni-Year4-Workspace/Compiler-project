@@ -1,0 +1,4 @@
+function invalidThrow() {
+    throw
+    err;
+}
