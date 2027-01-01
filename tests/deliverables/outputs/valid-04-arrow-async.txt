@@ -1,0 +1,22 @@
+Program
+└── body: VariableDeclaration [kind=const]
+    └── declarations: VariableDeclarator
+        ├── id: Identifier [name=load]
+        └── init: ArrowFunctionExpression [async=true]
+            ├── params: Identifier [name=id]
+            ├── params: AssignmentPattern
+            │   ├── left: Identifier [name=retries]
+            │   └── right: Literal [value=3]
+            ├── params: RestElement
+            │   └── argument: Identifier [name=tags]
+            └── body: ArrowBody
+                └── block: BlockStatement
+                    ├── body: VariableDeclaration [kind=let]
+                    │   └── declarations: VariableDeclarator
+                    │       ├── id: Identifier [name=data]
+                    │       └── init: AwaitExpression
+                    │           └── argument: CallExpression
+                    │               ├── callee: Identifier [name=fetchData]
+                    │               └── arguments: Identifier [name=id]
+                    └── body: ReturnStatement
+                        └── argument: Identifier [name=data]

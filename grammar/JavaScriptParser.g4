@@ -175,112 +175,112 @@ options { tokenVocab = JavaScriptLexer; }
 // Specific alternatives first, the general expressionStatement last.
 // ==========================================
 
-program : {beginScript();} directivePrologue statement* EOF {validateStrictBindings(_localctx);} ;
-moduleProgram : {beginModule();} directivePrologue moduleItem* EOF {validateStrictBindings(_localctx);} ;
-moduleItem : importStatement | exportStatement | statement ;
+prog : {beginScript();} directivePrologue statement* EOF {validateStrictBindings(_localctx);} #Program ;
+moduleProg : {beginModule();} directivePrologue moduleItem* EOF {validateStrictBindings(_localctx);} #ModuleProgram ;
+moduleItem : importStatement #ModuleItemImportStatement | exportStatement #ModuleItemExportStatement | statement #ModuleItemStatement ;
 directivePrologue
-    : (directive=stringLiteral eos {enableStrictDirective($directive.text);})*
+    : (directive=stringLiteral eos {enableStrictDirective($directive.text);})* #DirectivePrologueRule
     ;
 
 statement
-    : block
-    | variableStatement
-    | functionDeclaration
-    | classDeclaration
-    | ifStatement
-    | whileStatement
-    | doWhileStatement
-    | forStatement
-    | switchStatement
-    | breakStatement
-    | continueStatement
-    | returnStatement
-    | throwStatement
-    | tryStatement
-    | withStatement
-    | debuggerStatement
-    | labeledStatement
-    | emptyStatement
-    | expressionStatement
+    : block #StatementBlock
+    | variableStatement #StatementVariableStatement
+    | functionDeclaration #StatementFunctionDeclaration
+    | classDeclaration #StatementClassDeclaration
+    | ifStatement #StatementIfStatement
+    | whileStatement #StatementWhileStatement
+    | doWhileStatement #StatementDoWhileStatement
+    | forStatement #StatementForStatement
+    | switchStatement #StatementSwitchStatement
+    | breakStatement #StatementBreakStatement
+    | continueStatement #StatementContinueStatement
+    | returnStatement #StatementReturnStatement
+    | throwStatement #StatementThrowStatement
+    | tryStatement #StatementTryStatement
+    | withStatement #StatementWithStatement
+    | debuggerStatement #StatementDebuggerStatement
+    | labeledStatement #StatementLabeledStatement
+    | emptyStatement #StatementEmptyStatement
+    | expressionStatement #StatementExpressionStatement
     ;
 
-block : LBRACE statement* RBRACE ;
-functionBody : LBRACE directivePrologue statement* RBRACE {validateStrictBindings(_localctx);} ;
+block : LBRACE statement* RBRACE #BlockRule ;
+functionBody : LBRACE directivePrologue statement* RBRACE {validateStrictBindings(_localctx);} #FunctionBodyRule ;
 
-variableStatement : variableDeclaration eos ;
+variableStatement : variableDeclaration eos #VariableStatementRule ;
 variableDeclaration
-    : VAR bindingTarget (COMMA bindingTarget)*
-    | LET lexicalBindingTarget (COMMA lexicalBindingTarget)*
-    | CONST lexicalBindingTarget (COMMA lexicalBindingTarget)*
+    : VAR bindingTarget (COMMA bindingTarget)* #VariableDeclarationVar
+    | LET lexicalBindingTarget (COMMA lexicalBindingTarget)* #VariableDeclarationLet
+    | CONST lexicalBindingTarget (COMMA lexicalBindingTarget)* #VariableDeclarationConst
     ;
-bindingTarget : (bindingIdentifier | bindingPattern) (ASSIGN expression)? ;
+bindingTarget : (bindingIdentifier | bindingPattern) (ASSIGN expression)? #BindingTargetRule ;
 lexicalBindingTarget
-    : (lexicalBindingIdentifier | lexicalBindingPattern) (ASSIGN expression)?
+    : (lexicalBindingIdentifier | lexicalBindingPattern) (ASSIGN expression)? #LexicalBindingTargetRule
     ;
 lexicalBindingIdentifier
-    : nonLetBindingIdentifier
+    : nonLetBindingIdentifier #LexicalBindingIdentifierRule
     ;
 
-bindingPattern : arrayBindingPattern | objectBindingPattern ;
-arrayBindingPattern : LBRACKET bindingElement? (COMMA bindingElement?)* COMMA? RBRACKET ;
-objectBindingPattern : LBRACE (bindingProperty (COMMA bindingProperty)* COMMA?)? RBRACE ;
-bindingElement : bindingTarget | ELLIPSIS (bindingIdentifier | bindingPattern) ;
+bindingPattern : arrayBindingPattern #BindingPatternArrayBindingPattern | objectBindingPattern #BindingPatternObjectBindingPattern ;
+arrayBindingPattern : LBRACKET bindingElement? (COMMA bindingElement?)* COMMA? RBRACKET #ArrayBindingPatternRule ;
+objectBindingPattern : LBRACE (bindingProperty (COMMA bindingProperty)* COMMA?)? RBRACE #ObjectBindingPatternRule ;
+bindingElement : bindingTarget #BindingElementBindingTarget | ELLIPSIS (bindingIdentifier | bindingPattern) #BindingElementEllipsis ;
 bindingProperty
-    : propertyName COLON bindingElement
-    | bindingIdentifier (ASSIGN expression)?
-    | ELLIPSIS bindingIdentifier
+    : propertyName COLON bindingElement #BindingPropertyPropertyName
+    | bindingIdentifier (ASSIGN expression)? #BindingPropertyBindingIdentifier
+    | ELLIPSIS bindingIdentifier #BindingPropertyEllipsis
     ;
 
-lexicalBindingPattern : lexicalArrayBindingPattern | lexicalObjectBindingPattern ;
+lexicalBindingPattern : lexicalArrayBindingPattern #LexicalBindingPatternLexicalArrayBindingPattern | lexicalObjectBindingPattern #LexicalBindingPatternLexicalObjectBindingPattern ;
 lexicalArrayBindingPattern
-    : LBRACKET lexicalBindingElement? (COMMA lexicalBindingElement?)* COMMA? RBRACKET
+    : LBRACKET lexicalBindingElement? (COMMA lexicalBindingElement?)* COMMA? RBRACKET #LexicalArrayBindingPatternRule
     ;
 lexicalObjectBindingPattern
-    : LBRACE (lexicalBindingProperty (COMMA lexicalBindingProperty)* COMMA?)? RBRACE
+    : LBRACE (lexicalBindingProperty (COMMA lexicalBindingProperty)* COMMA?)? RBRACE #LexicalObjectBindingPatternRule
     ;
 lexicalBindingElement
-    : lexicalBindingTarget
-    | ELLIPSIS lexicalBindingIdentifier
+    : lexicalBindingTarget #LexicalBindingElementLexicalBindingTarget
+    | ELLIPSIS lexicalBindingIdentifier #LexicalBindingElementEllipsis
     ;
 lexicalBindingProperty
-    : propertyName COLON lexicalBindingElement
-    | lexicalBindingIdentifier (ASSIGN expression)?
-    | ELLIPSIS lexicalBindingIdentifier
+    : propertyName COLON lexicalBindingElement #LexicalBindingPropertyPropertyName
+    | lexicalBindingIdentifier (ASSIGN expression)? #LexicalBindingPropertyLexicalBindingIdentifier
+    | ELLIPSIS lexicalBindingIdentifier #LexicalBindingPropertyEllipsis
     ;
 
-emptyStatement : SEMICOLON ;
-labeledStatement : bindingIdentifier COLON statement ;
-expressionStatement : expressionSequence eos ;
+emptyStatement : SEMICOLON #EmptyStatementRule ;
+labeledStatement : bindingIdentifier COLON statement #LabeledStatementRule ;
+expressionStatement : expressionSequence eos #ExpressionStatementRule ;
 
-ifStatement : IF LPAREN expressionSequence RPAREN statement (ELSE statement)? ;
-whileStatement : WHILE LPAREN expressionSequence RPAREN statement ;
-doWhileStatement : DO statement WHILE LPAREN expressionSequence RPAREN eos ;
-forStatement : FOR ({awaitOperatorAllowed()}? AWAIT)? LPAREN forControl RPAREN statement ;
+ifStatement : IF LPAREN expressionSequence RPAREN statement (ELSE statement)? #IfStatementRule ;
+whileStatement : WHILE LPAREN expressionSequence RPAREN statement #WhileStatementRule ;
+doWhileStatement : DO statement WHILE LPAREN expressionSequence RPAREN eos #DoWhileStatementRule ;
+forStatement : FOR ({awaitOperatorAllowed()}? AWAIT)? LPAREN forControl RPAREN statement #ForStatementRule ;
 forControl
-    : forInit? SEMICOLON expressionSequence? SEMICOLON expressionSequence?
-    | forVar IN expressionSequence
-    | forVar OF expressionSequence
+    : forInit? SEMICOLON expressionSequence? SEMICOLON expressionSequence? #ForControlForInit
+    | forVar IN expressionSequence #ForControlForVar
+    | forVar OF expressionSequence #ForControlForVar2
     ;
-forInit : variableDeclaration | expressionSequence ;
+forInit : variableDeclaration #ForInitVariableDeclaration | expressionSequence #ForInitExpressionSequence ;
 forVar
-    : variableDeclaration
-    | {_input.LT(1).getType() != LET || _input.LT(2).getType() != OF}? expression
+    : variableDeclaration #ForVarVariableDeclaration
+    | {_input.LT(1).getType() != LET || _input.LT(2).getType() != OF}? expression #ForVarExpression
     ;
 
-switchStatement : SWITCH LPAREN expressionSequence RPAREN LBRACE caseClause* RBRACE ;
-caseClause : (CASE expressionSequence | DEFAULT) COLON statement* ;
+switchStatement : SWITCH LPAREN expressionSequence RPAREN LBRACE caseClause* RBRACE #SwitchStatementRule ;
+caseClause : (CASE expressionSequence | DEFAULT) COLON statement* #CaseClauseRule ;
 
-breakStatement : BREAK ({sameLineAhead()}? identifier)? eos ;
-continueStatement : CONTINUE ({sameLineAhead()}? identifier)? eos ;
-returnStatement : RETURN ({sameLineAhead()}? expressionSequence)? eos ;
-throwStatement : THROW {sameLineAhead()}? expressionSequence eos ;
+breakStatement : BREAK ({sameLineAhead()}? identifier)? eos #BreakStatementRule ;
+continueStatement : CONTINUE ({sameLineAhead()}? identifier)? eos #ContinueStatementRule ;
+returnStatement : RETURN ({sameLineAhead()}? expressionSequence)? eos #ReturnStatementRule ;
+throwStatement : THROW {sameLineAhead()}? expressionSequence eos #ThrowStatementRule ;
 
-tryStatement : TRY block (catchClause finallyClause? | finallyClause) ;
-catchClause : CATCH (LPAREN bindingTarget RPAREN)? block ;
-finallyClause : FINALLY block ;
+tryStatement : TRY block (catchClause finallyClause? | finallyClause) #TryStatementRule ;
+catchClause : CATCH (LPAREN bindingTarget RPAREN)? block #CatchClauseRule ;
+finallyClause : FINALLY block #FinallyClauseRule ;
 
-withStatement : WITH LPAREN expressionSequence RPAREN statement ;
-debuggerStatement : DEBUGGER eos ;
+withStatement : WITH LPAREN expressionSequence RPAREN statement #WithStatementRule ;
+debuggerStatement : DEBUGGER eos #DebuggerStatementRule ;
 
 // ==========================================
 // Functions (declarations, expressions, generators, async, arrows)
@@ -290,43 +290,43 @@ functionDeclaration
     : ({asyncFunctionAhead()}? asyncToken=ASYNC)? FUNCTION generatorToken=MULT?
       {enterFunctionContext($asyncToken != null, $generatorToken != null);}
       name=bindingIdentifier parameters=formalParameters functionBody
-      {validateStrictBindings($name.ctx); validateStrictBindings($parameters.ctx); exitFunctionContext();}
+      {validateStrictBindings($name.ctx); validateStrictBindings($parameters.ctx); exitFunctionContext();} #FunctionDeclarationRule
     ;
 functionExpression
     : ({asyncFunctionAhead()}? asyncToken=ASYNC)? FUNCTION generatorToken=MULT?
       {enterFunctionContext($asyncToken != null, $generatorToken != null);}
       name=bindingIdentifier? parameters=formalParameters functionBody
-      {validateStrictBindings($name.ctx); validateStrictBindings($parameters.ctx); exitFunctionContext();}
+      {validateStrictBindings($name.ctx); validateStrictBindings($parameters.ctx); exitFunctionContext();} #FunctionExpressionRule
     ;
-formalParameters : LPAREN (formalParameter (COMMA formalParameter)* COMMA?)? RPAREN ;
-formalParameter : bindingElement ;
-arrowBody : functionBody | expression ;
+formalParameters : LPAREN (formalParameter (COMMA formalParameter)* COMMA?)? RPAREN #FormalParametersRule ;
+formalParameter : bindingElement #FormalParameterRule ;
+arrowBody : functionBody #ArrowBodyFunctionBody | expression #ArrowBodyExpression ;
 
 // ==========================================
 // Classes
 // ==========================================
 
-classDeclaration : CLASS bindingIdentifier (EXTENDS expression)? classTail ;
-classExpression : CLASS bindingIdentifier? (EXTENDS expression)? classTail ;
-classTail : LBRACE {enterStrictContext();} classElement* RBRACE {exitStrictContext();} ;
+classDeclaration : CLASS bindingIdentifier (EXTENDS expression)? classTail #ClassDeclarationRule ;
+classExpression : CLASS bindingIdentifier? (EXTENDS expression)? classTail #ClassExpressionRule ;
+classTail : LBRACE {enterStrictContext();} classElement* RBRACE {exitStrictContext();} #ClassTailRule ;
 classElement
-    : STATIC? (getter | setter | methodDefinition)
-    | STATIC? propertyName (ASSIGN expression)? eos
-    | SEMICOLON
+    : STATIC? (getter | setter | methodDefinition) #ClassElementStatic
+    | STATIC? propertyName (ASSIGN expression)? eos #ClassElementStatic2
+    | SEMICOLON #ClassElementSemicolon
     ;
 
 getter
     : {isWord("get")}? identifier propertyName LPAREN RPAREN
-      {enterFunctionContext(false, false);} functionBody {exitFunctionContext();}
+      {enterFunctionContext(false, false);} functionBody {exitFunctionContext();} #GetterRule
     ;
 setter
     : {isWord("set")}? identifier propertyName LPAREN
-      {enterFunctionContext(false, false);} formalParameter RPAREN functionBody {exitFunctionContext();}
+      {enterFunctionContext(false, false);} formalParameter RPAREN functionBody {exitFunctionContext();} #SetterRule
     ;
 methodDefinition
     : asyncToken=ASYNC? {$asyncToken == null || sameLineAhead()}? generatorToken=MULT?
       {enterFunctionContext($asyncToken != null, $generatorToken != null);}
-      propertyName formalParameters functionBody {exitFunctionContext();}
+      propertyName formalParameters functionBody {exitFunctionContext();} #MethodDefinitionRule
     ;
 
 // ==========================================
@@ -334,26 +334,26 @@ methodDefinition
 // ==========================================
 
 importStatement
-    : IMPORT stringLiteral eos
-    | IMPORT importClause fromWord stringLiteral eos
+    : IMPORT stringLiteral eos #ImportStatementImport
+    | IMPORT importClause fromWord stringLiteral eos #ImportStatementImport2
     ;
-importClause : identifier (COMMA importRest)? | importRest ;
+importClause : identifier (COMMA importRest)? #ImportClauseIdentifier | importRest #ImportClauseImportRest ;
 importRest
-    : MULT asWord identifier
-    | LBRACE (importSpecifier (COMMA importSpecifier)* COMMA?)? RBRACE
+    : MULT asWord identifier #ImportRestMult
+    | LBRACE (importSpecifier (COMMA importSpecifier)* COMMA?)? RBRACE #ImportRestLbrace
     ;
-importSpecifier : identifier (asWord identifier)? ;
+importSpecifier : identifier (asWord identifier)? #ImportSpecifierRule ;
 
 exportStatement
-    : EXPORT MULT (asWord identifier)? fromWord stringLiteral eos
-    | EXPORT LBRACE (exportSpecifier (COMMA exportSpecifier)* COMMA?)? RBRACE (fromWord stringLiteral)? eos
-    | EXPORT DEFAULT (functionExpression | classExpression | expression) eos
-    | EXPORT (functionDeclaration | classDeclaration | variableStatement)
+    : EXPORT MULT (asWord identifier)? fromWord stringLiteral eos #ExportStatementExport
+    | EXPORT LBRACE (exportSpecifier (COMMA exportSpecifier)* COMMA?)? RBRACE (fromWord stringLiteral)? eos #ExportStatementExport2
+    | EXPORT DEFAULT (functionExpression | classExpression | expression) eos #ExportStatementExport3
+    | EXPORT (functionDeclaration | classDeclaration | variableStatement) #ExportStatementExport4
     ;
-exportSpecifier : identifier (asWord identifier)? ;
+exportSpecifier : identifier (asWord identifier)? #ExportSpecifierRule ;
 
-asWord : {isWord("as")}? identifier ;
-fromWord : {isWord("from")}? identifier ;
+asWord : {isWord("as")}? identifier #AsWordRule ;
+fromWord : {isWord("from")}? identifier #FromWordRule ;
 
 // ==========================================
 // Expressions
@@ -362,7 +362,7 @@ fromWord : {isWord("from")}? identifier ;
 // operators the table omits inserted at their true positions.
 // ==========================================
 
-expressionSequence : expression (COMMA expression)* ;
+expressionSequence : expression (COMMA expression)* #ExpressionSequenceRule ;
 
 expression
     : {enterFunctionContext(false, false);} parameters=formalParameters ARROW arrowBody
@@ -407,77 +407,77 @@ expression
     ;
 
 assignmentOperator
-    : ASSIGN | PLUS_ASSIGN | MINUS_ASSIGN | MULT_ASSIGN | DIV_ASSIGN | MOD_ASSIGN
-    | EXP_ASSIGN | LEFT_SHIFT_ASSIGN | RIGHT_SHIFT_ASSIGN | UNSIGNED_SHIFT_ASSIGN
-    | BIT_AND_ASSIGN | BIT_OR_ASSIGN | BIT_XOR_ASSIGN
-    | AND_ASSIGN | OR_ASSIGN | NULLISH_ASSIGN
+    : ASSIGN #AssignmentOperatorAssign | PLUS_ASSIGN #AssignmentOperatorPlusAssign | MINUS_ASSIGN #AssignmentOperatorMinusAssign | MULT_ASSIGN #AssignmentOperatorMultAssign | DIV_ASSIGN #AssignmentOperatorDivAssign | MOD_ASSIGN #AssignmentOperatorModAssign
+    | EXP_ASSIGN #AssignmentOperatorExpAssign | LEFT_SHIFT_ASSIGN #AssignmentOperatorLeftShiftAssign | RIGHT_SHIFT_ASSIGN #AssignmentOperatorRightShiftAssign | UNSIGNED_SHIFT_ASSIGN #AssignmentOperatorUnsignedShiftAssign
+    | BIT_AND_ASSIGN #AssignmentOperatorBitAndAssign | BIT_OR_ASSIGN #AssignmentOperatorBitOrAssign | BIT_XOR_ASSIGN #AssignmentOperatorBitXorAssign
+    | AND_ASSIGN #AssignmentOperatorAndAssign | OR_ASSIGN #AssignmentOperatorOrAssign | NULLISH_ASSIGN #AssignmentOperatorNullishAssign
     ;
 
-arguments : LPAREN (argument (COMMA argument)* COMMA?)? RPAREN ;
-argument : ELLIPSIS expression | expression ;
+arguments : LPAREN (argument (COMMA argument)* COMMA?)? RPAREN #ArgumentsRule ;
+argument : ELLIPSIS expression #ArgumentEllipsis | expression #ArgumentExpression ;
 
 primary
-    : THIS
-    | SUPER
-    | IMPORT DOT {moduleGoal && isWord("meta")}? identifierName
-    | literal
-    | templateLiteral
-    | arrayLiteral
-    | objectLiteral
-    | functionExpression
-    | classExpression
-    | identifier
-    | LPAREN expressionSequence RPAREN
+    : THIS #PrimaryThis
+    | SUPER #PrimarySuper
+    | IMPORT DOT {moduleGoal && isWord("meta")}? identifierName #PrimaryImport
+    | literal #PrimaryLiteral
+    | templateLiteral #PrimaryTemplateLiteral
+    | arrayLiteral #PrimaryArrayLiteral
+    | objectLiteral #PrimaryObjectLiteral
+    | functionExpression #PrimaryFunctionExpression
+    | classExpression #PrimaryClassExpression
+    | identifier #PrimaryIdentifier
+    | LPAREN expressionSequence RPAREN #PrimaryLparen
     ;
 
-literal : numericLiteral | stringLiteral | REGEX_LITERAL | TRUE | FALSE | NULL ;
-numericLiteral : INTEGER | FLOAT | HEX_NUMBER | OCTAL_NUMBER | BINARY_NUMBER | BIGINT ;
-stringLiteral : DQ_STRING | SQ_STRING ;
+literal : numericLiteral #LiteralNumericLiteral | stringLiteral #LiteralStringLiteral | REGEX_LITERAL #LiteralRegexLiteral | TRUE #LiteralTrue | FALSE #LiteralFalse | NULL #LiteralNull ;
+numericLiteral : INTEGER #NumericLiteralInteger | FLOAT #NumericLiteralFloat | HEX_NUMBER #NumericLiteralHexNumber | OCTAL_NUMBER #NumericLiteralOctalNumber | BINARY_NUMBER #NumericLiteralBinaryNumber | BIGINT #NumericLiteralBigint ;
+stringLiteral : DQ_STRING #StringLiteralDqString | SQ_STRING #StringLiteralSqString ;
 
-templateLiteral : TEMPLATE_START templatePart* TEMPLATE_END ;
-templatePart : TEMPLATE_TEXT | TEMPLATE_EXPR_START expressionSequence TEMPLATE_EXPR_END ;
+templateLiteral : TEMPLATE_START templatePart* TEMPLATE_END #TemplateLiteralRule ;
+templatePart : TEMPLATE_TEXT #TemplatePartTemplateText | TEMPLATE_EXPR_START expressionSequence TEMPLATE_EXPR_END #TemplatePartTemplateExprStart ;
 
 arrayLiteral
-    : LBRACKET RBRACKET
-    | LBRACKET arrayElement (COMMA arrayElement)* COMMA? RBRACKET
+    : LBRACKET RBRACKET #ArrayLiteralLbracket
+    | LBRACKET arrayElement (COMMA arrayElement)* COMMA? RBRACKET #ArrayLiteralLbracket2
     ;
-arrayElement : ELLIPSIS expression | LET | expression | ;
+arrayElement : ELLIPSIS expression #ArrayElementEllipsis | LET #ArrayElementLet | expression #ArrayElementExpression | #ArrayElementEmpty ;
 
-objectLiteral : LBRACE (propertyAssignment (COMMA propertyAssignment)* COMMA?)? RBRACE ;
+objectLiteral : LBRACE (propertyAssignment (COMMA propertyAssignment)* COMMA?)? RBRACE #ObjectLiteralRule ;
 propertyAssignment
-    : propertyName COLON expression
-    | getter
-    | setter
-    | methodDefinition
-    | ELLIPSIS expression
-    | identifier (ASSIGN expression)?
+    : propertyName COLON expression #PropertyAssignmentPropertyName
+    | getter #PropertyAssignmentGetter
+    | setter #PropertyAssignmentSetter
+    | methodDefinition #PropertyAssignmentMethodDefinition
+    | ELLIPSIS expression #PropertyAssignmentEllipsis
+    | identifier (ASSIGN expression)? #PropertyAssignmentIdentifier
     ;
-propertyName : identifierName | stringLiteral | numericLiteral | LBRACKET expression RBRACKET ;
+propertyName : identifierName #PropertyNameIdentifierName | stringLiteral #PropertyNameStringLiteral | numericLiteral #PropertyNameNumericLiteral | LBRACKET expression RBRACKET #PropertyNameLbracket ;
 
-identifier : nonLetBindingIdentifier ;
+identifier : nonLetBindingIdentifier #IdentifierRule ;
 nonLetBindingIdentifier
-    : IDENTIFIER
-    | OF
-    | ASYNC
-    | STATIC
-    | {canUseYieldIdentifier()}? YIELD
-    | {canUseAwaitIdentifier()}? AWAIT
+    : IDENTIFIER #NonLetBindingIdentifierIdentifier
+    | OF #NonLetBindingIdentifierOf
+    | ASYNC #NonLetBindingIdentifierAsync
+    | STATIC #NonLetBindingIdentifierStatic
+    | {canUseYieldIdentifier()}? YIELD #NonLetBindingIdentifierYield
+    | {canUseAwaitIdentifier()}? AWAIT #NonLetBindingIdentifierAwait
     ;
 bindingIdentifier
-    : nonLetBindingIdentifier
-    | {canUseLetIdentifier()}? LET
+    : nonLetBindingIdentifier #BindingIdentifierNonLetBindingIdentifier
+    | {canUseLetIdentifier()}? LET #BindingIdentifierLet
     ;
 identifierName
-    : identifier
-    | BREAK | CASE | CATCH | CLASS | CONST | CONTINUE | DEBUGGER | DEFAULT
-    | DELETE | DO | ELSE | EXPORT | EXTENDS | FINALLY | FOR | FUNCTION
-    | IF | IMPORT | IN | INSTANCEOF | NEW | RETURN | SUPER | SWITCH
-    | THIS | THROW | TRY | TYPEOF | VAR | VOID | WHILE | WITH
-    | LET | YIELD | AWAIT | ENUM | TRUE | FALSE | NULL
+    : identifier #IdentifierNameIdentifier
+    | BREAK #IdentifierNameBreak | CASE #IdentifierNameCase | CATCH #IdentifierNameCatch | CLASS #IdentifierNameClass | CONST #IdentifierNameConst | CONTINUE #IdentifierNameContinue | DEBUGGER #IdentifierNameDebugger | DEFAULT #IdentifierNameDefault
+    | DELETE #IdentifierNameDelete | DO #IdentifierNameDo | ELSE #IdentifierNameElse | EXPORT #IdentifierNameExport | EXTENDS #IdentifierNameExtends | FINALLY #IdentifierNameFinally | FOR #IdentifierNameFor | FUNCTION #IdentifierNameFunction
+    | IF #IdentifierNameIf | IMPORT #IdentifierNameImport | IN #IdentifierNameIn | INSTANCEOF #IdentifierNameInstanceof | NEW #IdentifierNameNew | RETURN #IdentifierNameReturn | SUPER #IdentifierNameSuper | SWITCH #IdentifierNameSwitch
+    | THIS #IdentifierNameThis | THROW #IdentifierNameThrow | TRY #IdentifierNameTry | TYPEOF #IdentifierNameTypeof | VAR #IdentifierNameVar | VOID #IdentifierNameVoid | WHILE #IdentifierNameWhile | WITH #IdentifierNameWith
+    | LET #IdentifierNameLet | YIELD #IdentifierNameYield | AWAIT #IdentifierNameAwait | ENUM #IdentifierNameEnum | TRUE #IdentifierNameTrue | FALSE #IdentifierNameFalse | NULL #IdentifierNameNull
     ;
 
 // ==========================================
 // Statement terminator: ';' or ASI
 // ==========================================
 
-eos : SEMICOLON | {lineGapAhead()}? ;
+eos : SEMICOLON #EosSemicolon | {lineGapAhead()}? #EosEmpty ;

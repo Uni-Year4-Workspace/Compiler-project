@@ -1,0 +1,20 @@
+Program
+├── body: VariableDeclaration [kind=let]
+│   └── declarations: VariableDeclarator
+│       ├── id: Identifier [name=s]
+│       └── init: BinaryExpression [operator=+]
+│           ├── left: Identifier [name=a]
+│           └── right: Identifier [name=b]
+└── body: FunctionDeclaration [async=false]
+    ├── id: Identifier [name=add]
+    ├── params: Identifier [name=a]
+    ├── params: Identifier [name=b]
+    └── body: BlockStatement
+        ├── body: VariableDeclaration [kind=let]
+        │   └── declarations: VariableDeclarator
+        │       ├── id: Identifier [name=s]
+        │       └── init: BinaryExpression [operator=+]
+        │           ├── left: Identifier [name=a]
+        │           └── right: Identifier [name=b]
+        └── body: ReturnStatement
+            └── argument: Identifier [name=s]
