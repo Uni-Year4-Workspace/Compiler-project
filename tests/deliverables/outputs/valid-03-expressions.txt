@@ -1,0 +1,50 @@
+Program
+├── body: VariableDeclaration [kind=let]
+│   └── declarations: VariableDeclarator
+│       ├── id: Identifier [name=ok]
+│       └── init: LogicalExpression [operator=||]
+│           ├── left: LogicalExpression [operator=&&]
+│           │   ├── left: Identifier [name=a]
+│           │   └── right: Identifier [name=b]
+│           └── right: Identifier [name=c]
+├── body: VariableDeclaration [kind=let]
+│   └── declarations: VariableDeclarator
+│       ├── id: Identifier [name=v]
+│       └── init: CallExpression
+│           ├── callee: Identifier [name=f]
+│           ├── arguments: Identifier [name=x]
+│           └── arguments: Literal [value=1]
+├── body: VariableDeclaration [kind=let]
+│   └── declarations: VariableDeclarator
+│       ├── id: Identifier [name=m1]
+│       └── init: MemberExpression [computed=false]
+│           ├── object: Identifier [name=obj]
+│           └── property: Identifier [name=prop]
+├── body: VariableDeclaration [kind=let]
+│   └── declarations: VariableDeclarator
+│       ├── id: Identifier [name=m2]
+│       └── init: MemberExpression [computed=true]
+│           ├── object: Identifier [name=arr]
+│           └── property: Identifier [name=i]
+├── body: VariableDeclaration [kind=let]
+│   └── declarations: VariableDeclarator
+│       ├── id: Identifier [name=list]
+│       └── init: ArrayExpression
+│           ├── elements: Literal [value=1]
+│           ├── elements: Literal [value=2]
+│           └── elements: Literal [value=3]
+├── body: VariableDeclaration [kind=let]
+│   └── declarations: VariableDeclarator
+│       ├── id: Identifier [name=point]
+│       └── init: ObjectExpression
+│           ├── properties: PropertyAssignment [propertyName=x]
+│           │   └── expression: Literal [value=1]
+│           └── properties: PropertyAssignment [propertyName=y]
+│               └── expression: Literal [value=2]
+└── body: VariableDeclaration [kind=let]
+    └── declarations: VariableDeclarator
+        ├── id: Identifier [name=pick]
+        └── init: ConditionalExpression
+            ├── test: Identifier [name=ok]
+            ├── consequent: Identifier [name=m1]
+            └── alternate: Identifier [name=m2]

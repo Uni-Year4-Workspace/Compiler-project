@@ -1,0 +1,32 @@
+Program
+├── body: VariableDeclaration [kind=let]
+│   └── declarations: VariableDeclarator
+│       ├── id: Identifier [name=x]
+│       └── init: BinaryExpression [operator=+]
+│           ├── left: BinaryExpression [operator=+]
+│           │   ├── left: Literal [value=1]
+│           │   └── right: Literal [value=2]
+│           └── right: Literal [value=3]
+├── body: VariableDeclaration [kind=const]
+│   ├── declarations: VariableDeclarator
+│   │   ├── id: Identifier [name=name]
+│   │   └── init: Literal [value="compiler"]
+│   └── declarations: VariableDeclarator
+│       ├── id: Identifier [name=flag]
+│       └── init: Literal [value=true]
+├── body: VariableDeclaration [kind=var]
+│   └── declarations: VariableDeclarator
+│       └── id: Identifier [name=total]
+└── body: FunctionDeclaration [async=false]
+    ├── id: Identifier [name=area]
+    ├── params: Identifier [name=w]
+    ├── params: Identifier [name=h]
+    └── body: BlockStatement
+        ├── body: VariableDeclaration [kind=let]
+        │   └── declarations: VariableDeclarator
+        │       ├── id: Identifier [name=result]
+        │       └── init: BinaryExpression [operator=*]
+        │           ├── left: Identifier [name=w]
+        │           └── right: Identifier [name=h]
+        └── body: ReturnStatement
+            └── argument: Identifier [name=result]

@@ -1,12 +1,14 @@
-#!/bin/bash
-set -e
+#!/usr/bin/env bash
+set -euo pipefail
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=common.sh
+source "$SCRIPT_DIR/common.sh"
 
-cd "$(dirname "$0")/.."
-JAR="$HOME/.m2/repository/org/antlr/antlr4-runtime/4.13.2/antlr4-runtime-4.13.2.jar"
+require_tool java
+require_jar
+require_built ParserMain
 
-if [ ! -f output/classes/ParserMain.class ]; then
-    echo "Run scripts/build.sh first"
-    exit 1
-fi
-
-java -cp "$JAR:output/classes" ParserMain "${1:-tests/valid/template.js}"
+# A relative input path resolves against the caller working directory;
+# only the default input is anchored to the project root.
+INPUT="${1:-$PROJECT_ROOT/tests/valid/input.js}"
+exec java -cp "$CLASSPATH" ParserMain "$INPUT"

@@ -1,0 +1,56 @@
+Program
+├── body: VariableDeclaration [kind=let]
+│   └── declarations: VariableDeclarator
+│       ├── id: Identifier [name=i]
+│       └── init: Literal [value=0]
+├── body: IfStatement
+│   ├── test: BinaryExpression [operator=<]
+│   │   ├── left: Identifier [name=i]
+│   │   └── right: Literal [value=10]
+│   ├── consequent: BlockStatement
+│   │   └── body: ExpressionStatement
+│   │       └── expression: AssignmentExpression [operator==]
+│   │           ├── left: Identifier [name=i]
+│   │           └── right: BinaryExpression [operator=+]
+│   │               ├── left: Identifier [name=i]
+│   │               └── right: Literal [value=1]
+│   └── alternate: BlockStatement
+│       └── body: ExpressionStatement
+│           └── expression: AssignmentExpression [operator==]
+│               ├── left: Identifier [name=i]
+│               └── right: Literal [value=0]
+├── body: ForStatement
+│   ├── init: VariableDeclarator
+│   │   ├── id: Identifier [name=j]
+│   │   └── init: Literal [value=0]
+│   ├── test: BinaryExpression [operator=<]
+│   │   ├── left: Identifier [name=j]
+│   │   └── right: Literal [value=3]
+│   ├── update: UpdateExpression [operator=++] [prefix=false]
+│   │   └── argument: Identifier [name=j]
+│   ├── body: BlockStatement
+│   │   └── body: ExpressionStatement
+│   │       └── expression: AssignmentExpression [operator=+=]
+│   │           ├── left: Identifier [name=i]
+│   │           └── right: Identifier [name=j]
+│   └── forVarDeclaration: VariableDeclarator
+│       ├── id: Identifier [name=j]
+│       └── init: Literal [value=0]
+├── body: WhileStatement
+│   ├── test: BinaryExpression [operator=>]
+│   │   ├── left: Identifier [name=i]
+│   │   └── right: Literal [value=0]
+│   └── body: BlockStatement
+│       └── body: ExpressionStatement
+│           └── expression: UpdateExpression [operator=--] [prefix=false]
+│               └── argument: Identifier [name=i]
+├── body: VariableDeclaration [kind=let]
+│   └── declarations: VariableDeclarator
+│       ├── id: Identifier [name=neg]
+│       └── init: UnaryExpression [operator=-] [prefix=true]
+│           └── argument: Identifier [name=i]
+└── body: VariableDeclaration [kind=let]
+    └── declarations: VariableDeclarator
+        ├── id: Identifier [name=inc]
+        └── init: UpdateExpression [operator=++] [prefix=true]
+            └── argument: Identifier [name=i]

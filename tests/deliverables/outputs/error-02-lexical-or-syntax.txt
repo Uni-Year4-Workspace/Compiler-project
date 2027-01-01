@@ -1,0 +1,3 @@
+Lexical errors (1):
+  1:10 Invalid or unexpected token: unterminated string literal
+exit code: 1 (non-zero, no tree printed)

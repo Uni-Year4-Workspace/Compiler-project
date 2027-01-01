@@ -1,4 +1,6 @@
 import org.antlr.v4.runtime.*;
+import gen.JavaScriptLexer;
+import gen.JavaScriptParser;
 import org.antlr.v4.runtime.tree.ParseTree;
 import org.antlr.v4.runtime.tree.Trees;
 
@@ -87,8 +89,8 @@ public class ParserMain {
         });
 
         ParseTree tree = path.toLowerCase(Locale.ROOT).endsWith(".mjs")
-                ? parser.moduleProgram()
-                : parser.program();
+                ? parser.moduleProg()
+                : parser.prog();
         sortErrors(syntaxErrors);
         System.out.println("--- Parse Tree ---");
         printTree(tree, parser);

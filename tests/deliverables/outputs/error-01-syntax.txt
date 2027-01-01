@@ -1,0 +1,3 @@
+Syntax errors (1):
+  1:8 mismatched input ';' expecting {DQ_STRING, SQ_STRING, REGEX_LITERAL, 'class', 'delete', 'function', 'import', 'new', 'super', 'this', 'typeof', 'void', 'yield', 'let', 'static', 'await', 'async', 'of', 'true', 'false', 'null', BIGINT, HEX_NUMBER, OCTAL_NUMBER, BINARY_NUMBER, FLOAT, INTEGER, TEMPLATE_START, '++', '--', '+', '-', '!', '~', '(', '{', LBRACKET, IDENTIFIER}
+exit code: 1 (non-zero, no tree printed)

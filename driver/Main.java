@@ -1,4 +1,6 @@
 import org.antlr.v4.runtime.*;
+import gen.JavaScriptLexer;
+import gen.JavaScriptParser;
 import org.antlr.v4.runtime.misc.Interval;
 
 import java.nio.charset.StandardCharsets;
@@ -136,7 +138,7 @@ public class Main {
                 syntaxErrors.add(new Err(line, col + 1, msg));
             }
         });
-        parser.program();
+        parser.prog();
 
         System.out.println("--- Syntax Errors: " + syntaxErrors.size() + " ---");
         for (Err e : syntaxErrors) {
